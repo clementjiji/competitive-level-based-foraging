@@ -53,8 +53,8 @@ def main():
     #    iterations = int(sys.argv[1])
     #print ("Iterations: ")
     #print (iterations)
-
-    init()
+    nom_map = "yellow-map"
+    init(nom_map)
     
 
     
@@ -240,11 +240,44 @@ def main():
         # -------------------------------
         # Calcul des scores
         # -------------------------------
-
+        score_eq1 = 0
+        score_eq2 = 0
 
         # calcul du nombre de joueurs autour de chaque fiole
         for o in items:
-            print(players_around_item(o))
+            nb_j = players_around_item(o)
+            if nom_map == "yellow-map":
+                if nb_j[0] >0 or nb_j[1] >0:
+                    if nb_j[0] > nb_j[1]:
+                        score_eq1 += 1
+                    elif nb_j[1] > nb_j[0]:
+                        score_eq2 += 1
+            elif nom_map == "red-map":
+                if nb_j[0] >1 or nb_j[1] >1:
+                    if nb_j[0] > nb_j[1]:
+                        score_eq1 += 1
+                    elif nb_j[1] > nb_j[0]:
+                        score_eq2 += 1
+            elif nom_map == "green-map":
+                if nb_j[0] >2 or nb_j[1] >2:
+                    if nb_j[0] > nb_j[1]:
+                        score_eq1 += 1
+                    elif nb_j[1] > nb_j[0]:
+                        score_eq2 += 1
+            elif nom_map == "blue-map":
+                if nb_j[0] >1 or nb_j[1] >1:
+                    if nb_j[0] > nb_j[1]:
+                        score_eq1 += 1
+                    elif nb_j[1] > nb_j[0]:
+                        score_eq2 += 1
+                if nb_j[0] ==1 or nb_j[1] ==1:
+                    if nb_j[0] ==1 and nb_j[1] > 1:
+                        score_eq1 += 1
+                    if nb_j[1] ==1 and nb_j[0] > 1:
+                        score_eq2 += 1
+            
+            
+
 
 
 
