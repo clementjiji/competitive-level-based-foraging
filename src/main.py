@@ -259,23 +259,56 @@ def main():
                     elif nb_j[1] > nb_j[0]:
                         score_eq2 += 1
             elif nom_map == "green-map":
-                if nb_j[0] >2 or nb_j[1] >2:
+                if nb_j[0] + nb_j[1] >=3:
                     if nb_j[0] > nb_j[1]:
                         score_eq1 += 1
                     elif nb_j[1] > nb_j[0]:
                         score_eq2 += 1
             elif nom_map == "blue-map":
-                if nb_j[0] >1 or nb_j[1] >1:
+                if nb_j[0] == 1 and nb_j[1] >= 2:
+                    score_eq1 += 1
+                elif nb_j[1] == 1 and nb_j[0] >= 2:
+                    score_eq2 += 1
+                elif nb_j[0] >=2 or nb_j[1] >=2:
                     if nb_j[0] > nb_j[1]:
                         score_eq1 += 1
                     elif nb_j[1] > nb_j[0]:
                         score_eq2 += 1
-                if nb_j[0] ==1 or nb_j[1] ==1:
-                    if nb_j[0] ==1 and nb_j[1] > 1:
+            elif nom_map == "mixed-map":
+                fiole_couleur = {
+                    (6, 6): "yellow",  (6, 10): "green",  (6, 14): "yellow",
+                    (10, 6): "red",    (10, 10): "blue",   (10, 14): "red",
+                    (14, 6): "yellow", (14, 10): "green",  (14, 14): "yellow",
+                }
+                couleur = fiole_couleur[o.get_rowcol()]
+                if couleur == "yellow":
+                    if nb_j[0] > 0 or nb_j[1] > 0:
+                        if nb_j[0] > nb_j[1]:
+                            score_eq1 += 1
+                        elif nb_j[1] > nb_j[0]:
+                            score_eq2 += 1
+                elif couleur == "red":
+                    if nb_j[0] > 1 or nb_j[1] > 1:
+                        if nb_j[0] > nb_j[1]:
+                            score_eq1 += 1
+                        elif nb_j[1] > nb_j[0]:
+                            score_eq2 += 1
+                elif couleur == "green":
+                    if nb_j[0] + nb_j[1] >= 3:
+                        if nb_j[0] > nb_j[1]:
+                            score_eq1 += 1
+                        elif nb_j[1] > nb_j[0]:
+                            score_eq2 += 1
+                elif couleur == "blue":
+                    if nb_j[0] == 1 and nb_j[1] >= 2:
                         score_eq1 += 1
-                    if nb_j[1] ==1 and nb_j[0] > 1:
+                    elif nb_j[1] == 1 and nb_j[0] >= 2:
                         score_eq2 += 1
-            
+                    elif nb_j[0] >= 2 or nb_j[1] >= 2:
+                        if nb_j[0] > nb_j[1]:
+                            score_eq1 += 1
+                        elif nb_j[1] > nb_j[0]:
+                            score_eq2 += 1
             
 
 
