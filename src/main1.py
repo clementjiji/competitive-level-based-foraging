@@ -169,8 +169,63 @@ def main():
         return are_here
 
 
+    #--------------------------------
+    #Stratégie5
+    #--------------------------------
+
+    def observer_position_adverse(items,team,t_adversaire):
+        """Nombre de joueur autour des fioles """
+        obs = []
+        for f in items:
+            pos = f.get_rowcol()
+            count = 0
+            for j in team[t_adversaire]:
+                if j.get_rowcol() in around_pos(pos):
+                    count += 1
+            obs.append(count)
+        return obs
+
+    def setrategie5():
+        for e in range(nb_episodes):
+            priority = [0, 1] if e % 2 == 0 else [1, 0]
+            print("Team ",t)
+            path = []
+            choix_fiole = []
+            choix_pos = []
+            for t in priority:
+                if(e == 0):
+                    for i in [2,2,2,1,1]:
+                        f = items[i]
+                        choix_fiole.append(f)
+                        chosen_pos = random.choice(around_pos_free(f.get_rowcol()))
+                        choix_pos.append(chosen_pos)
+                        pos_player = team[t][p].get_rowcol()
+                        print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+                elif(nom_map == "yellow_map"):
+                    scores = []
+                    strategie_yellow = [[[2,2,2,1,1]],[]]
+                    for strat in strategie_yellow:
+                        for n in range(len(strat)):
+                            scores.append(sum(1 for m, a in zip(strat[n], obs) if m > a))
+                    best_score = max(scores)
+                    for i in strategie_yellow[best_score]:
+                        f = items[i]
+                        choix_fiole.append(f)
+                        chosen_pos = random.choice(around_pos_free(f.get_rowcol()))
+                        choix_pos.append(chosen_pos)
+                        pos_player = team[t][p].get_rowcol()
+                        print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
 
+            t_adv = 1 if priority == 0 else 0
+            obs = observer_position_adverse(items,team,t_adv)           
+
+
+
+
+
+    
     # -------------------------------
     # Strategie aleatoire
     # -------------------------------
