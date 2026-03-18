@@ -169,6 +169,28 @@ def main():
         return are_here
 
 
+    #--------------------------------
+    #Stratégie5
+    #--------------------------------
+
+    for e in range(nb_episodes):
+        priority = [0, 1] if e % 2 == 0 else [1, 0]
+        print("Team ",t)
+        path = []
+        choix_fiole = []
+        choix_pos = []
+        for t in property:
+            if(e == 0):
+                for i in [2,2,2,1,1]:
+                    f = items[i]
+                    
+
+
+            if(nom_map == "yellow_map"):
+                
+
+
+
 
 
     # -------------------------------
