@@ -53,7 +53,7 @@ def main():
     #    iterations = int(sys.argv[1])
     #print ("Iterations: ")
     #print (iterations)
-    nom_map = "mixed-map"
+    nom_map = "green-map"
     init(nom_map)
     
 
@@ -205,14 +205,7 @@ def main():
         positions_prises = set()
         print("Team ",t)
         if e == 0 or len(historique_obs) == 0:
-            if nom_map in ["yellow-map", "red-map"]:
-                strat_defaut = [0, 0, 1, 1, 3, 3, 4, 4]
-            elif nom_map == "blue-map":
-                strat_defaut = [0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7]
-            elif nom_map == "green-map":
-                strat_defaut = [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7]
-            elif nom_map == "mixed-map":
-                strat_defaut = [0,0,1,1,2,2,3,3,4,5,5,6,6,7,7,8,8]
+            strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
             for p in range(nb_players_team):
                 fi = strat_defaut[p]
                 f = items[fi]
@@ -512,16 +505,17 @@ def main():
 
     total_score_T0 = 0
     total_score_T1 = 0
-    historique_obs = []
+    historique_obs_T0 = []  # équipe 0 observe l'équipe 1
+    historique_obs_T1 = []  # équipe 1 observe l'équipe 0
 
     for e in range(nb_episodes):
         # 1. Les deux équipes jouent
-        strategie_equipe0(0, e, historique_obs)
-        setrategie5(1, e, historique_obs)
+        setrategie5(0, e, historique_obs_T0)
+        setrategie5(1, e, historique_obs_T1)
 
-        # 2. Observer ce que l'adversaire a fait
-        obs = observer_position_adverse(items, team, 0)
-        historique_obs.append(obs)
+        # 2. Chaque équipe observe l'autre
+        historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
+        historique_obs_T1.append(observer_position_adverse(items, team, 0))  # T1 observe T0
 
         # 3. Calcul des scores de cet épisode
         score_eq0 = 0
