@@ -193,12 +193,11 @@ def main():
         return d
 
     def choisir_pos_libre(fiole_pos, positions_prises):
-        """Choisit une position libre autour d'une fiole en excluant les positions déjà prises"""
+        """Choisit une position libre autour d'une fiole en excluant les positions déjà prises.
+        Retourne None si aucune position libre (joueur ne sera pas compté)."""
         libres = [p for p in around_pos_free(fiole_pos) if p not in positions_prises]
         if not libres:
-            libres = around_pos_free(fiole_pos)
-        if not libres:
-            libres = around_pos(fiole_pos)
+            return None
         return random.choice(libres)
 
     def setrategie5(t, e, historique_obs):
@@ -213,7 +212,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -247,7 +247,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -279,7 +280,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -312,7 +314,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -344,7 +347,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -399,7 +403,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player", p, "from", pos_player, "to fiole", f.get_rowcol(), "at", chosen_pos)
@@ -439,7 +444,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -472,7 +478,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -504,7 +511,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -537,7 +545,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -569,7 +578,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
@@ -624,7 +634,8 @@ def main():
                 f = items[fi]
                 choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                positions_prises.add(chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
                 choix_pos.append(chosen_pos)
                 pos_player = team[t][p].get_rowcol()
                 print("Player", p, "from", pos_player, "to fiole", f.get_rowcol(), "at", chosen_pos)
@@ -637,8 +648,12 @@ def main():
     # Fonction de déplacement (commune à toutes les stratégies)
     # -------------------------------
     def deplacer_equipe(t, choix_pos):
-        """Déplace les joueurs de l'équipe t vers leurs positions choisies"""
+        """Déplace les joueurs de l'équipe t vers leurs positions choisies.
+        Si choix_pos[p] est None, le joueur ne bouge pas (pas compté)."""
         for p in range(nb_players_team):
+            if choix_pos[p] is None:
+                print("Player", p, "ne peut pas se placer (fiole pleine)")
+                continue
             pos_player = team[t][p].get_rowcol()
             g = np.ones((nb_lignes, nb_cols), dtype=bool)
             for i in range(nb_lignes):
@@ -667,7 +682,8 @@ def main():
         for p in range(nb_players_team):
             f = random.choice(items)
             chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-            positions_prises.add(chosen_pos)
+            if chosen_pos is not None:
+                positions_prises.add(chosen_pos)
             choix_pos.append(chosen_pos)
             print("Team", t, "Player", p, "->", f.get_rowcol(), "at", chosen_pos)
         deplacer_equipe(t, choix_pos)
@@ -688,9 +704,13 @@ def main():
     historique_obs_T1 = []  # équipe 1 observe l'équipe 0
 
     for e in range(nb_episodes):
-        # 1. Les deux équipes jouent
-        setrategie6(0, e, historique_obs_T0)
-        setrategie5(1, e, historique_obs_T1)
+        # 1. Les deux équipes jouent (ordre alterné chaque épisode)
+        if e % 2 == 0:
+            setrategie6(0, e, historique_obs_T0)
+            setrategie5(1, e, historique_obs_T1)
+        else:
+            setrategie5(1, e, historique_obs_T1)
+            setrategie6(0, e, historique_obs_T0)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
