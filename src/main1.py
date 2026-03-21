@@ -41,7 +41,7 @@ def init(_boardname=None):
     game = Game('Cartes/' + name + '.json', SpriteBuilder)
     game.O = Ontology(True, 'SpriteSheet-32x32/tiny_spritesheet_ontology.csv')
     game.populate_sprite_names(game.O)
-    game.fps = 10  # frames per second
+    game.fps = 1000  # frames per second
     game.mainiteration()
     player = game.player
     
@@ -53,7 +53,7 @@ def main():
     #    iterations = int(sys.argv[1])
     #print ("Iterations: ")
     #print (iterations)
-    nom_map = "green-map"
+    nom_map = "mixed-map"
     init(nom_map)
     
 
@@ -78,7 +78,7 @@ def main():
     items = [o for o in game.layers["ramassable"]]  #
     nb_fioles = len(items)
 
-    nb_episodes = 3
+    nb_episodes = 30
 
 
     #-------------------------------
@@ -197,6 +197,8 @@ def main():
         libres = [p for p in around_pos_free(fiole_pos) if p not in positions_prises]
         if not libres:
             libres = around_pos_free(fiole_pos)
+        if not libres:
+            libres = around_pos(fiole_pos)
         return random.choice(libres)
 
     def setrategie5(t, e, historique_obs):
@@ -217,18 +219,16 @@ def main():
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
         elif(nom_map == "yellow-map"):
-            # 8 joueurs, 5 fioles jaunes (row 10: cols 4,7,10,13,16 = F0..F4)
-            # Règle: majorité gagne (min 1 joueur suffit)
-            # Avec 8 joueurs → 2 par fiole sur 4 fioles (abandon 1)
+
             strategie_yellow = [
-                [0, 0, 1, 1, 3, 3, 4, 4],  # abandon F2 centre     → {F0:2, F1:2, F3:2, F4:2}
-                [1, 1, 2, 2, 3, 3, 4, 4],  # abandon F0 gauche     → {F1:2, F2:2, F3:2, F4:2}
-                [0, 0, 1, 1, 2, 2, 3, 3],  # abandon F4 droite     → {F0:2, F1:2, F2:2, F3:2}
-                [0, 0, 2, 2, 3, 3, 4, 4],  # abandon F1            → {F0:2, F2:2, F3:2, F4:2}
-                [0, 0, 1, 1, 2, 2, 4, 4],  # abandon F3            → {F0:2, F1:2, F2:2, F4:2}
-                [0, 0, 0, 0, 4, 4, 4, 4],  # flancs extrêmes ×4   → {F0:4, F4:4}
-                [2, 2, 2, 2, 2, 2, 2, 2],  # tout sur F2 centre    → {F2:8}
-                [0, 0, 2, 2, 2, 2, 4, 4],  # F0+F2(×4)+F4         → {F0:2, F2:4, F4:2}
+                [0, 0, 1, 1, 3, 3, 4, 4],
+                [1, 1, 2, 2, 3, 3, 4, 4],
+                [0, 0, 1, 1, 2, 2, 3, 3],
+                [0, 0, 2, 2, 3, 3, 4, 4],
+                [0, 0, 1, 1, 2, 2, 4, 4], 
+                [0, 0, 0, 0, 4, 4, 4, 4],  
+                [2, 2, 2, 2, 2, 2, 2, 2], 
+                [0, 0, 2, 2, 2, 2, 4, 4],  
             ]
 
             scores = []
@@ -253,26 +253,13 @@ def main():
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
         elif(nom_map == "blue-map"):
-            # 17 joueurs, 8 fioles bleues
-            # F0=(7,7)  F1=(7,10)  F2=(7,13)   ← ligne haute
-            # F3=(10,7)            F4=(10,13)   ← milieu (pas de centre)
-            # F5=(13,7) F6=(13,10) F7=(13,13)   ← ligne basse
-            # Règle: m > a  OU  (m==1 ET a>=2) → "lone wolf" : 1 seul bat une meute!
-            # 17 joueurs → 2 par fiole + 1 extra (couverture totale possible)
             strategie_blue = [
-                # 2 par fiole + extra sur F0 → couverture totale
-                [0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],  # {F0:3, F1-F7:2}
-                # 2 par fiole + extra sur F7 → couverture totale
-                [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],  # {F7:3, F0-F6:2}
-                # Lone wolf (1 seul) sur F1-F7 + masse sur F0 → bat tout adversaire ≥2/fiole
-                [0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7],  # {F0:10, F1-F7:1}
-                # Concentration top (F0-F3 avec 4 chacun) + lone wolf F4
-                [0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4],  # {F0:4, F1:4, F2:4, F3:4, F4:1}
-                # Coins (F0,F2,F5,F7) avec 4 chacun + lone wolf F1
-                [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,1],  # {F0:4, F1:1, F2:4, F5:4, F7:4}
-                # Abandon F6, renforcement reste → {F0:3,F1:2,F2:2,F3:2,F4:2,F5:3,F7:3}
+                [0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],
+                [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],  
+                [0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7],
+                [0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4], 
+                [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,1], 
                 [0,0,0,1,1,2,2,3,3,4,4,5,5,5,7,7,7],
-                # Abandon F1, renforcement reste → {F0:3,F2:2,F3:2,F4:2,F5:3,F6:2,F7:3}
                 [0,0,0,2,2,3,3,4,4,5,5,5,6,6,7,7,7],
             ]
 
@@ -298,18 +285,15 @@ def main():
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
         elif(nom_map == "red-map"):
-            # 8 joueurs, 5 fioles rouges (même layout que yellow)
-            # Règle: m >= 2 ET m > a → DOIT avoir >=2 pour qualifier (1 seul = inutile!)
-            # Max 4 fioles couvertes avec 2 chacun (2×4=8)
             strategie_red = [
-                [0, 0, 1, 1, 3, 3, 4, 4],  # abandon F2 centre     → {F0:2, F1:2, F3:2, F4:2}
-                [1, 1, 2, 2, 3, 3, 4, 4],  # abandon F0 gauche     → {F1:2, F2:2, F3:2, F4:2}
-                [0, 0, 1, 1, 2, 2, 3, 3],  # abandon F4 droite     → {F0:2, F1:2, F2:2, F3:2}
-                [0, 0, 2, 2, 3, 3, 4, 4],  # abandon F1            → {F0:2, F2:2, F3:2, F4:2}
-                [0, 0, 1, 1, 2, 2, 4, 4],  # abandon F3            → {F0:2, F1:2, F2:2, F4:2}
-                [0, 0, 0, 0, 1, 1, 1, 1],  # domination F0+F1 ×4  → {F0:4, F1:4}
-                [2, 2, 2, 3, 3, 3, 4, 4],  # bloc droite ×3+×2    → {F2:3, F3:3, F4:2}
-                [0, 0, 0, 1, 1, 1, 3, 3],  # bloc gauche ×3+×2    → {F0:3, F1:3, F3:2}
+                [0, 0, 1, 1, 3, 3, 4, 4], 
+                [1, 1, 2, 2, 3, 3, 4, 4],
+                [0, 0, 1, 1, 2, 2, 3, 3],  
+                [0, 0, 2, 2, 3, 3, 4, 4], 
+                [0, 0, 1, 1, 2, 2, 4, 4], 
+                [0, 0, 0, 0, 1, 1, 1, 1], 
+                [2, 2, 2, 3, 3, 3, 4, 4], 
+                [0, 0, 0, 1, 1, 1, 3, 3], 
             ]
 
             scores = []
@@ -334,26 +318,13 @@ def main():
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
         elif(nom_map == "green-map"):
-            # 17 joueurs, 8 fioles vertes
-            # F0=(7,4)  F1=(7,10)  F2=(7,16)   ← ligne haute
-            # F3=(10,7)            F4=(10,13)   ← milieu
-            # F5=(13,4) F6=(13,10) F7=(13,16)  ← ligne basse
-            # Règle: m+a >= 3 ET m > a → besoin de 3 joueurs TOTAL pour activer
-            # Clé: 3 seuls → auto-victoire (3+0=3>=3, 3>0). 2 vs 1 → victoire (3>=3, 2>1)
             strategie_green = [
-                # Couverture totale (2 par fiole + F7 avec 3) → {F0-F6:2, F7:3}
                 [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],
-                # Ligne haute renforcée (F0,F1,F2 avec 3) → garantit sans adversaires
-                [0,0,0,1,1,1,2,2,2,3,3,4,4,5,6,7,7],  # {F0:3,F1:3,F2:3,F3:2,F4:2,F5:1,F6:1,F7:2}
-                # Ligne basse renforcée (F5,F6,F7 forts) → {F0:2,F1:2,F2:1,F3:1,F4:1,F5:3,F6:3,F7:4}
+                [0,0,0,1,1,1,2,2,2,3,3,4,4,5,6,7,7],
                 [0,0,1,1,2,3,4,5,5,5,6,6,6,7,7,7,7],
-                # Coins uniquement (F0,F2,F5,F7) très forts → garantit auto-victoire sur coins
-                [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,7],  # {F0:4, F2:4, F5:4, F7:5}
-                # Milieu renforcé (F3 et F4 dominés) → {F0:1,F1:1,F2:1,F3:6,F4:5,F5:1,F6:1,F7:1}
+                [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,7],
                 [0,1,2,3,3,3,3,3,3,4,4,4,4,4,5,6,7],
-                # Abandon milieu (F3,F4=0), tout sur pourtour → {F0:3,F1:3,F2:3,F5:3,F6:3,F7:2}
-                [0,0,0,1,1,1,2,2,2,5,5,5,6,6,6,7,7],  # {F0:3,F1:3,F2:3,F5:3,F6:3,F7:2}
-                # Concentration extrême sur F1 (centre-haut) → {F1:17}
+                [0,0,0,1,1,1,2,2,2,5,5,5,6,6,6,7,7], 
                 [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             ]
 
@@ -379,25 +350,13 @@ def main():
                 print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
         elif(nom_map == "mixed-map"):
-            # 17 joueurs, 9 fioles (grille 3×3)
-            # F0=(6,6):yellow   F1=(6,10):green   F2=(6,14):yellow
-            # F3=(10,6):red     F4=(10,10):blue   F5=(10,14):red
-            # F6=(14,6):yellow  F7=(14,10):green  F8=(14,14):yellow
-            # Yellow: 1 suffit | Red: besoin >=2 | Green: 3 total requis | Blue: lone wolf
             strategie_mixed = [
-                # Équilibré (2 partout sauf F4 lone wolf) → {F0:2,F1:2,F2:2,F3:2,F4:1,F5:2,F6:2,F7:2,F8:2}
                 [0,0,1,1,2,2,3,3,4,5,5,6,6,7,7,8,8],
-                # Focus rouges (F3,F5 avec 4) → {F0:1,F1:2,F2:1,F3:4,F4:1,F5:4,F6:1,F7:2,F8:1}
                 [0,1,1,2,3,3,3,3,4,5,5,5,5,6,7,7,8],
-                # Focus verts (F1,F7 avec 4, garantit green) → {F0:1,F1:4,F2:1,F3:2,F4:1,F5:2,F6:1,F7:4,F8:1}
                 [0,1,1,1,1,2,3,3,4,5,5,6,7,7,7,7,8],
-                # Coins yellow renforcés (F0,F2 avec 3) → {F0:3,F1:2,F2:3,F3:2,F4:1,F5:2,F6:1,F7:2,F8:1}
                 [0,0,0,1,1,2,2,2,3,3,4,5,5,6,7,7,8],
-                # Rouges+verts forts (F1,F3,F5,F7 avec 3) → {F0:2,F1:3,F2:1,F3:3,F4:1,F5:3,F6:1,F7:3,F8:0}
                 [0,0,1,1,1,2,3,3,3,4,5,5,5,6,7,7,7],
-                # Masse sur rouges (F3,F5 avec 5) → {F0:1,F1:1,F2:1,F3:5,F4:1,F5:5,F6:1,F7:1,F8:1}
                 [0,1,2,3,3,3,3,3,4,5,5,5,5,5,6,7,8],
-                # Focus bas (F5,F6,F7,F8 renforcés) → {F0:0,F1:0,F2:0,F3:0,F4:1,F5:4,F6:4,F7:4,F8:4}
                 [4,5,5,5,5,6,6,6,6,7,7,7,7,8,8,8,8],
             ]
 
@@ -447,10 +406,230 @@ def main():
 
         deplacer_equipe(t, choix_pos)
 
-          
+
+    #---------------------------------
+    #strategie6
+    #---------------------------------
+
+    def choisir_avec_regret(scores):
+        scores_sans_neg = [i if i>=0 else 0 for i in scores]
+        a_un_zero = 0
+        for i in range(len(scores_sans_neg)):
+            if(scores_sans_neg[i] != 0):
+                a_un_zero = 1
+                break
+        
+        if(a_un_zero == 0):
+            return random.randint(0,len(scores)-1)
+
+        else:
+            index_scores = [i for i in range(len(scores))]
+            return random.choices(index_scores,weights=scores_sans_neg)[0]
 
 
+    def setrategie6(t, e, historique_obs): 
+        choix_fiole = []
+        choix_pos = []
+        positions_prises = set()
+        print("Team ",t)
+        if e == 0 or len(historique_obs) == 0:
+            strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
+            for p in range(nb_players_team):
+                fi = strat_defaut[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
 
+        elif(nom_map == "yellow-map"):
+            strategie_yellow = [
+                [0, 0, 1, 1, 3, 3, 4, 4], 
+                [1, 1, 2, 2, 3, 3, 4, 4], 
+                [0, 0, 1, 1, 2, 2, 3, 3], 
+                [0, 0, 2, 2, 3, 3, 4, 4], 
+                [0, 0, 1, 1, 2, 2, 4, 4],
+                [0, 0, 0, 0, 4, 4, 4, 4],  
+                [2, 2, 2, 2, 2, 2, 2, 2], 
+                [0, 0, 2, 2, 2, 2, 4, 4],  
+            ]
+
+            scores = []
+            for strat in strategie_yellow:
+                distrib = compter_distrib(strat)
+                score = 0
+                for obs in historique_obs:
+                    score += sum(1 for m, a in zip(distrib, obs) if m > a)
+                scores.append(score)
+
+            best_idx = choisir_avec_regret(scores)
+            best_strat = strategie_yellow[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        elif(nom_map == "blue-map"):
+            strategie_blue = [
+                [0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],  
+                [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],  
+                [0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7],  
+                [0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4], 
+                [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,1],  
+                [0,0,0,1,1,2,2,3,3,4,4,5,5,5,7,7,7],
+                [0,0,0,2,2,3,3,4,4,5,5,5,6,6,7,7,7],
+            ]
+
+            scores = []
+            for strat in strategie_blue:
+                distrib = compter_distrib(strat)
+                score = 0
+                for obs in historique_obs:
+                    score += sum(1 for m, a in zip(distrib, obs) if m > a or (m==1 and a == 2))
+                scores.append(score)
+
+            best_idx = choisir_avec_regret(scores)
+            best_strat = strategie_blue[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        elif(nom_map == "red-map"):
+            strategie_red = [
+                [0, 0, 1, 1, 3, 3, 4, 4], 
+                [1, 1, 2, 2, 3, 3, 4, 4], 
+                [0, 0, 1, 1, 2, 2, 3, 3], 
+                [0, 0, 2, 2, 3, 3, 4, 4], 
+                [0, 0, 1, 1, 2, 2, 4, 4], 
+                [0, 0, 0, 0, 1, 1, 1, 1], 
+                [2, 2, 2, 3, 3, 3, 4, 4],  
+                [0, 0, 0, 1, 1, 1, 3, 3], 
+            ]
+
+            scores = []
+            for strat in strategie_red:
+                distrib = compter_distrib(strat)
+                score = 0
+                for obs in historique_obs:
+                    score += sum(1 for m, a in zip(distrib, obs) if m >= 2 and m > a)
+                scores.append(score)
+
+            best_idx = choisir_avec_regret(scores)
+            best_strat = strategie_red[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        elif(nom_map == "green-map"):
+            strategie_green = [
+                [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],
+                [0,0,0,1,1,1,2,2,2,3,3,4,4,5,6,7,7],
+                [0,0,1,1,2,3,4,5,5,5,6,6,6,7,7,7,7],
+                [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,7], 
+                [0,1,2,3,3,3,3,3,3,4,4,4,4,4,5,6,7],
+                [0,0,0,1,1,1,2,2,2,5,5,5,6,6,6,7,7],
+                [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            ]
+
+            scores = []
+            for strat in strategie_green:
+                distrib = compter_distrib(strat)
+                score = 0
+                for obs in historique_obs:
+                    score += sum(1 for m, a in zip(distrib, obs) if m+a >= 3 and m > a)
+                scores.append(score)
+
+            best_idx = choisir_avec_regret(scores)
+            best_strat = strategie_green[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        elif(nom_map == "mixed-map"):
+            strategie_mixed = [
+                [0,0,1,1,2,2,3,3,4,5,5,6,6,7,7,8,8],
+                [0,1,1,2,3,3,3,3,4,5,5,5,5,6,7,7,8],
+                [0,1,1,1,1,2,3,3,4,5,5,6,7,7,7,7,8],
+                [0,0,0,1,1,2,2,2,3,3,4,5,5,6,7,7,8],
+                [0,0,1,1,1,2,3,3,3,4,5,5,5,6,7,7,7],
+                [0,1,2,3,3,3,3,3,4,5,5,5,5,5,6,7,8],
+                [4,5,5,5,5,6,6,6,6,7,7,7,7,8,8,8,8],
+            ]
+
+            fiole_couleur = {
+                                (6, 6): "yellow",  (6, 10): "green",  (6, 14): "yellow",
+                                (10, 6): "red",    (10, 10): "blue",   (10, 14): "red",
+                                (14, 6): "yellow", (14, 10): "green",  (14, 14): "yellow",
+                            }
+
+            def fiole_gagnee(m, a, couleur):
+                """Est-ce que je gagne cette fiole avec m joueurs contre a adversaires ?"""
+                if couleur == "yellow":
+                    return m > a
+                elif couleur == "red":
+                    return m >= 2 and m > a
+                elif couleur == "green":
+                    return (m + a) >= 3 and m > a
+                elif couleur == "blue":
+                    return m > a or (m == 1 and a >= 2)
+                return False
+
+            scores = []
+            for strat in strategie_mixed:
+                distrib = compter_distrib(strat)
+                score = 0
+                for obs in historique_obs:
+                    for fi in range(len(items)):
+                        m = distrib[fi]
+                        a = obs[fi]
+                        couleur = fiole_couleur.get(items[fi].get_rowcol(), "yellow")
+                        if fiole_gagnee(m, a, couleur):
+                            score += 1
+                scores.append(score)
+
+            best_idx = choisir_avec_regret(scores)
+            best_strat = strategie_mixed[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player", p, "from", pos_player, "to fiole", f.get_rowcol(), "at", chosen_pos)
+
+        deplacer_equipe(t, choix_pos)
 
 
     
@@ -510,7 +689,7 @@ def main():
 
     for e in range(nb_episodes):
         # 1. Les deux équipes jouent
-        setrategie5(0, e, historique_obs_T0)
+        setrategie6(0, e, historique_obs_T0)
         setrategie5(1, e, historique_obs_T1)
 
         # 2. Chaque équipe observe l'autre
