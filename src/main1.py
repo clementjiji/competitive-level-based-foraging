@@ -41,7 +41,7 @@ def init(_boardname=None):
     game = Game('Cartes/' + name + '.json', SpriteBuilder)
     game.O = Ontology(True, 'SpriteSheet-32x32/tiny_spritesheet_ontology.csv')
     game.populate_sprite_names(game.O)
-    game.fps = 1000  # frames per second
+    game.fps = 40  # frames per second
     game.mainiteration()
     player = game.player
     
@@ -200,10 +200,9 @@ def main():
             return None
         return random.choice(libres)
 
-    def setrategie5(t, e, historique_obs):
+    def setrategie5(t, e, historique_obs, positions_prises):
         choix_fiole = []
         choix_pos = []
-        positions_prises = set()
         print("Team ",t)
         if e == 0 or len(historique_obs) == 0:
             strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
@@ -432,10 +431,9 @@ def main():
             return random.choices(index_scores,weights=scores_sans_neg)[0]
 
 
-    def setrategie6(t, e, historique_obs): 
+    def setrategie6(t, e, historique_obs, positions_prises):
         choix_fiole = []
         choix_pos = []
-        positions_prises = set()
         print("Team ",t)
         if e == 0 or len(historique_obs) == 0:
             strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
@@ -642,7 +640,98 @@ def main():
 
         deplacer_equipe(t, choix_pos)
 
+    # -------------------------------
+    # Fonction de calcul de gain (commune à strat 4, 5, 6)
+    # -------------------------------
 
+    def fiole_gagnee_calc(m, a, couleur):
+        """Est-ce que je gagne cette fiole avec m joueurs contre a adversaires ?"""
+        if couleur == "yellow":
+            return m > a and m >= 1
+        elif couleur == "red":
+            return m >= 2 and m > a
+        elif couleur == "green":
+            return (m + a) >= 3 and m > a
+        elif couleur == "blue":
+            return (m == 1 and a >= 2) or (m >= 2 and m > a)
+        return False
+
+    def calculer_gain_strat(distrib, obs):
+        """Calcule le nombre de fioles gagnées par une distribution face à une observation."""
+        score = 0
+        if nom_map == "mixed-map":
+            for fi in range(len(items)):
+                couleur = fiole_couleur.get(items[fi].get_rowcol(), "yellow")
+                if fiole_gagnee_calc(distrib[fi], obs[fi], couleur):
+                    score += 1
+        else:
+            couleur = nom_map.split('-')[0]
+            for m, a in zip(distrib, obs):
+                if fiole_gagnee_calc(m, a, couleur):
+                    score += 1
+        return score
+
+    # -------------------------------
+    # strategie 4 — Regret Matching
+    # -------------------------------
+
+    def strategie4(t, e, historique_obs, regret_cumule, strategies_predefinies, dernier_idx, positions_prises):
+        """
+        regret_cumule : liste persistante de taille len(strategies_predefinies), initialisée à [0, 0, ...]
+        dernier_idx : liste mutable [idx] pour stocker l'index de la dernière stratégie jouée (-1 si aucune)
+        positions_prises : set partagé entre les deux équipes
+        """
+        choix_fiole = []
+        choix_pos = []
+        print("Team ", t)
+
+        # Mise à jour des regrets avec l'observation du tour précédent
+        if dernier_idx[0] >= 0 and len(historique_obs) > 0:
+            obs_dernier = historique_obs[-1]
+            distrib_jouee = compter_distrib(strategies_predefinies[dernier_idx[0]])
+            gain_reel = calculer_gain_strat(distrib_jouee, obs_dernier)
+            for i, strat in enumerate(strategies_predefinies):
+                distrib = compter_distrib(strat)
+                gain_hypo = calculer_gain_strat(distrib, obs_dernier)
+                regret_cumule[i] += gain_hypo - gain_reel
+
+        if e == 0 or len(historique_obs) == 0:
+            # Episode 0 : stratégie aléatoire, pas de regret
+            dernier_idx[0] = -1
+            strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
+            for p in range(nb_players_team):
+                fi = strat_defaut[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        else:
+            # Episode 1+ : choisir avec les regrets cumulés
+            best_idx = choisir_avec_regret(regret_cumule)
+            dernier_idx[0] = best_idx
+            best_strat = strategies_predefinies[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        deplacer_equipe(t, choix_pos)
+
+
+
+    
     
     # -------------------------------
     # Fonction de déplacement (commune à toutes les stratégies)
@@ -703,14 +792,76 @@ def main():
     historique_obs_T0 = []  # équipe 0 observe l'équipe 1
     historique_obs_T1 = []  # équipe 1 observe l'équipe 0
 
+    # --- Initialisation pour strategie4 ---
+    # Choisir les stratégies prédéfinies selon la map
+    if nom_map == "yellow-map":
+        strategies_T0 = [
+            [0, 0, 1, 1, 3, 3, 4, 4],
+            [1, 1, 2, 2, 3, 3, 4, 4],
+            [0, 0, 1, 1, 2, 2, 3, 3],
+            [0, 0, 2, 2, 3, 3, 4, 4],
+            [0, 0, 1, 1, 2, 2, 4, 4],
+            [0, 0, 0, 0, 4, 4, 4, 4],
+            [2, 2, 2, 2, 2, 2, 2, 2],
+            [0, 0, 2, 2, 2, 2, 4, 4],
+        ]
+    elif nom_map == "red-map":
+        strategies_T0 = [
+            [0, 0, 1, 1, 3, 3, 4, 4],
+            [1, 1, 2, 2, 3, 3, 4, 4],
+            [0, 0, 1, 1, 2, 2, 3, 3],
+            [0, 0, 2, 2, 3, 3, 4, 4],
+            [0, 0, 1, 1, 2, 2, 4, 4],
+            [0, 0, 0, 0, 1, 1, 1, 1],
+            [2, 2, 2, 3, 3, 3, 4, 4],
+            [0, 0, 0, 1, 1, 1, 3, 3],
+        ]
+    elif nom_map == "blue-map":
+        strategies_T0 = [
+            [0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],
+            [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],
+            [0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7],
+            [0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4],
+            [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,1],
+            [0,0,0,1,1,2,2,3,3,4,4,5,5,5,7,7,7],
+            [0,0,0,2,2,3,3,4,4,5,5,5,6,6,7,7,7],
+        ]
+    elif nom_map == "green-map":
+        strategies_T0 = [
+            [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,7],
+            [0,0,0,1,1,1,2,2,2,3,3,4,4,5,6,7,7],
+            [0,0,1,1,2,3,4,5,5,5,6,6,6,7,7,7,7],
+            [0,0,0,0,2,2,2,2,5,5,5,5,7,7,7,7,7],
+            [0,1,2,3,3,3,3,3,3,4,4,4,4,4,5,6,7],
+            [0,0,0,1,1,1,2,2,2,5,5,5,6,6,6,7,7],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        ]
+    elif nom_map == "mixed-map":
+        strategies_T0 = [
+            [0,0,1,1,2,2,3,3,4,5,5,6,6,7,7,8,8],
+            [0,1,1,2,3,3,3,3,4,5,5,5,5,6,7,7,8],
+            [0,1,1,1,1,2,3,3,4,5,5,6,7,7,7,7,8],
+            [0,0,0,1,1,2,2,2,3,3,4,5,5,6,7,7,8],
+            [0,0,1,1,1,2,3,3,3,4,5,5,5,6,7,7,7],
+            [0,1,2,3,3,3,3,3,4,5,5,5,5,5,6,7,8],
+            [4,5,5,5,5,6,6,6,6,7,7,7,7,8,8,8,8],
+        ]
+
+    strategies_T1 = strategies_T0
+    regret_cumule_T0 = [0] * len(strategies_T0)
+    regret_cumule_T1 = [0] * len(strategies_T1)
+    dernier_idx_T0 = [-1]  
+    dernier_idx_T1 = [-1]
+
     for e in range(nb_episodes):
         # 1. Les deux équipes jouent (ordre alterné chaque épisode)
+        positions_prises = set()  # partagé entre les deux équipes
         if e % 2 == 0:
-            setrategie6(0, e, historique_obs_T0)
-            setrategie5(1, e, historique_obs_T1)
+            strategie4(0, e, historique_obs_T0, regret_cumule_T0, strategies_T0, dernier_idx_T0, positions_prises)
+            setrategie5(1, e, historique_obs_T1, positions_prises)
         else:
-            setrategie5(1, e, historique_obs_T1)
-            setrategie6(0, e, historique_obs_T0)
+            setrategie5(1, e, historique_obs_T1, positions_prises)
+            strategie4(0, e, historique_obs_T0, regret_cumule_T0, strategies_T0, dernier_idx_T0, positions_prises)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
