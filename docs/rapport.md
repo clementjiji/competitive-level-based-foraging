@@ -8,6 +8,8 @@
 
 historique_obs et une liste de liste qui contient le nombre de joueurs adverses par fioles [numero fiole] = nb joueurs
 
+utilisation de positions_prises = set() pour savoir si une case est prise ou non elle est partagés entre les différentest stratégies
+
 
 
 ## Description des stratégies proposées
