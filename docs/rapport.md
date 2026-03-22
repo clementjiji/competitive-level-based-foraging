@@ -1,7 +1,7 @@
 # Rapport de projet
 
 ## Groupe
-* XXX
+* Jiang clément 21223581
 * YYY
 
 ## Description des choix importants d'implémentation
@@ -12,11 +12,17 @@ historique_obs et une liste de liste qui contient le nombre de joueurs adverses 
 
 ## Description des stratégies proposées
 
-stratégie5 = compare la liste des paramétre prédéfinie avec l'historique des observation fiole par fiole et addition pour avoir le score pour ce paramétre puis quand tous les paramétres fait prend la paramétre avec le score le plus élever et l'applique
+### Stratégie 0 — Aléatoire
+Chaque joueur choisit indépendamment une fiole au hasard parmi celles disponibles. Si la fiole choisie est pleine (plus de position libre autour), le joueur tente une autre fiole aléatoirement. Cette stratégie ne tient compte ni de l'historique ni de la composition de la carte. Elle sert de baseline pour évaluer les autres stratégies.
 
-stratégie6 = similaire a stratégie5 sauf que le choix de la paramétre applique et un random.choices ponderer avec le scores
+### Stratégie 5 — Best Response (meilleure réponse)
+On définit un ensemble de distributions prédéfinies adaptées à chaque carte (par exemple `[0, 0, 1, 1, 3, 3, 4, 4]` signifie 2 joueurs sur la fiole 0, 2 sur la fiole 1, etc.). À chaque épisode, on évalue chacune de ces distributions contre l'ensemble de l'historique des observations adverses : pour chaque observation passée, on simule combien de fioles la distribution aurait remportées en appliquant les règles de la carte (yellow, red, green, blue ou mixed). La distribution ayant le meilleur score cumulé est sélectionnée de manière déterministe (`scores.index(max(scores))`).
 
-stratégie4 = calcule gain-hyp - gain_réel avec les paramétre prédéfinie et les paramétre de l'adversaire des episodes précédents utilise le regré pour choisir quel 
+### Stratégie 6 — Hybride Adaptive (Best Response pondéré)
+Le principe est identique à la stratégie 5 : on évalue chaque distribution prédéfinie contre l'historique des observations. La différence est dans la sélection : au lieu de prendre systématiquement la meilleure, on utilise `random.choices` avec les scores comme poids. Ainsi, une distribution avec un score de 10 a deux fois plus de chances d'être choisie qu'une distribution avec un score de 5.
+
+### Stratégie 4 — Regret Matching
+Cette stratégie s'appuie sur la notion de regret cumulé. On maintient une liste `regret_cumule` qui persiste entre les épisodes. Après chaque épisode, on calcule pour chaque distribution prédéfinie le gain hypothétique (combien de fioles elle aurait remportées face à l'observation adverse du tour) et on le compare au gain réel (celui de la distribution effectivement jouée). La différence `gain_hypothétique - gain_réel` est ajoutée au regret cumulé de chaque distribution. Au tour suivant, la sélection se fait via `random.choices` pondéré par les regrets cumulés positifs (les regrets négatifs sont ramenés à 0). Cette méthode converge théoriquement vers un équilibre de Nash : les distributions sous-utilisées accumulent du regret et sont progressivement favorisées, tandis que les mauvaises distributions voient leur regret diminuer.
 
 ## Description des résultats
 Comparaison entre les stratégies. Bien indiquer les cartes utilisées.

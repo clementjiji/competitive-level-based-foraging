@@ -53,7 +53,7 @@ def main():
     #    iterations = int(sys.argv[1])
     #print ("Iterations: ")
     #print (iterations)
-    nom_map = "mixed-map"
+    nom_map = "yellow-map"
     init(nom_map)
     
 
@@ -168,7 +168,7 @@ def main():
                     are_here[i]+=1
         return are_here
 
-    
+
 
     #--------------------------------
     #Stratégie5
@@ -201,7 +201,32 @@ def main():
             return None
         return random.choice(libres)
 
-    def setrategie5(t, e, historique_obs, positions_prises):
+    #--------------------------------
+    # Stratégie 0 — Aléatoire
+    #--------------------------------
+    def strategie0(t, positions_prises):
+        """Chaque joueur choisit une fiole au hasard. Si la fiole est pleine, il en choisit une autre."""
+        choix_pos = []
+        print("Team ", t)
+        for p in range(nb_players_team):
+            f = random.choice(items)
+            chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+            # Si la fiole est pleine, en choisir une autre
+            tentatives = 0
+            while chosen_pos is None and tentatives < nb_fioles:
+                f = random.choice(items)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                tentatives += 1
+            if chosen_pos is not None:
+                positions_prises.add(chosen_pos)
+            choix_pos.append(chosen_pos)
+            print("Player ", p, " going to fiole ", f.get_rowcol(), " at ", chosen_pos)
+        deplacer_equipe(t, choix_pos)
+
+    #--------------------------------
+    #Stratégie5
+    #--------------------------------
+    def strategie5(t, e, historique_obs, positions_prises):
         choix_fiole = []
         choix_pos = []
         print("Team ",t)
@@ -432,7 +457,7 @@ def main():
             return random.choices(index_scores,weights=scores_sans_neg)[0]
 
 
-    def setrategie6(t, e, historique_obs, positions_prises):
+    def strategie6(t, e, historique_obs, positions_prises):
         choix_fiole = []
         choix_pos = []
         print("Team ",t)
@@ -841,11 +866,15 @@ def main():
         # 1. Les deux équipes jouent (ordre alterné chaque épisode)
         positions_prises = set()  # partagé entre les deux équipes
         if e % 2 == 0:
-            strategie4(0, e, historique_obs_T0, regret_cumule_T0, strategies_T0, dernier_idx_T0, positions_prises)
-            setrategie5(1, e, historique_obs_T1, positions_prises)
+            strategie6(1, e, historique_obs_T1, positions_prises)
+            #strategie5(1, e, historique_obs_T1, positions_prises)
+            #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
+            strategie0(0, positions_prises)
         else:
-            setrategie5(1, e, historique_obs_T1, positions_prises)
-            strategie4(0, e, historique_obs_T0, regret_cumule_T0, strategies_T0, dernier_idx_T0, positions_prises)
+            strategie0(0, positions_prises)
+            #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
+            #strategie5(1, e, historique_obs_T1, positions_prises)
+            strategie6(1, e, historique_obs_T1, positions_prises)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
