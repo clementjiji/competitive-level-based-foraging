@@ -248,7 +248,7 @@ def main():
         deplacer_equipe(t, choix_pos)
 
 
-    def strategie2b(t, e, historique_obs,positions_prises):
+    def strategie3(t, e, historique_obs,positions_prises):
             n_joueurs = len(team[t])
             choix_pos = []
 
@@ -1009,7 +1009,6 @@ def main():
             #setrategie3(1, e, historique_obs_T1,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
-            strategie2b(1, e, historique_obs_T1,positions_prises)
             strategie0(0, positions_prises)
         else:
             strategie0(0, positions_prises)
@@ -1018,8 +1017,7 @@ def main():
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
             #strategie1(1, e, items, team, nb_players_team,positions_prises)
-            #setrategie3(1, e, historique_obs_T1,positions_prises)
-            strategie2b(1, e, historique_obs_T1,positions_prises)
+            strategie3(1, e, historique_obs_T1,positions_prises)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
