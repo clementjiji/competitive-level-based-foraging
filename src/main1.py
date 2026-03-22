@@ -338,27 +338,65 @@ def main():
             return None
         return random.choice(libres)
 
-    #--------------------------------
-    # Stratégie 0 — Aléatoire
-    #--------------------------------
-    def strategie0(t, positions_prises):
-        """Chaque joueur choisit une fiole au hasard. Si la fiole est pleine, il en choisit une autre."""
+    # -------------------------------
+    # strategie 4 — Regret Matching
+    # -------------------------------
+
+    def strategie4(t, e, historique_obs, regret_cumule, strategies_predefinies, dernier_idx, positions_prises):
+        """
+        regret_cumule : liste persistante de taille len(strategies_predefinies), initialisée à [0, 0, ...]
+        dernier_idx : liste mutable [idx] pour stocker l'index de la dernière stratégie jouée (-1 si aucune)
+        positions_prises : set partagé entre les deux équipes
+        """
+        choix_fiole = []
         choix_pos = []
         print("Team ", t)
-        for p in range(nb_players_team):
-            f = random.choice(items)
-            chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-            # Si la fiole est pleine, en choisir une autre
-            tentatives = 0
-            while chosen_pos is None and tentatives < nb_fioles:
-                f = random.choice(items)
+
+        # Mise à jour des regrets avec l'observation du tour précédent
+        if dernier_idx[0] >= 0 and len(historique_obs) > 0:
+            obs_dernier = historique_obs[-1]
+            distrib_jouee = compter_distrib(strategies_predefinies[dernier_idx[0]])
+            gain_reel = calculer_gain_strat(distrib_jouee, obs_dernier)
+            for i, strat in enumerate(strategies_predefinies):
+                distrib = compter_distrib(strat)
+                gain_hypo = calculer_gain_strat(distrib, obs_dernier)
+                regret_cumule[i] += gain_hypo - gain_reel
+
+        if e == 0 or len(historique_obs) == 0:
+            # Episode 0 : stratégie aléatoire, pas de regret
+            dernier_idx[0] = -1
+            strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
+            for p in range(nb_players_team):
+                fi = strat_defaut[p]
+                f = items[fi]
+                choix_fiole.append(f)
                 chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                tentatives += 1
-            if chosen_pos is not None:
-                positions_prises.add(chosen_pos)
-            choix_pos.append(chosen_pos)
-            print("Player ", p, " going to fiole ", f.get_rowcol(), " at ", chosen_pos)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
+        else:
+            # Episode 1+ : choisir avec les regrets cumulés
+            best_idx = choisir_avec_regret(regret_cumule)
+            dernier_idx[0] = best_idx
+            best_strat = strategies_predefinies[best_idx]
+
+            for p in range(nb_players_team):
+                fi = best_strat[p]
+                f = items[fi]
+                choix_fiole.append(f)
+                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+                if chosen_pos is not None:
+                    positions_prises.add(chosen_pos)
+                choix_pos.append(chosen_pos)
+                pos_player = team[t][p].get_rowcol()
+                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
+
         deplacer_equipe(t, choix_pos)
+
+
 
     #--------------------------------
     #Stratégie5
@@ -834,64 +872,6 @@ def main():
                     score += 1
         return score
 
-    # -------------------------------
-    # strategie 4 — Regret Matching
-    # -------------------------------
-
-    def strategie4(t, e, historique_obs, regret_cumule, strategies_predefinies, dernier_idx, positions_prises):
-        """
-        regret_cumule : liste persistante de taille len(strategies_predefinies), initialisée à [0, 0, ...]
-        dernier_idx : liste mutable [idx] pour stocker l'index de la dernière stratégie jouée (-1 si aucune)
-        positions_prises : set partagé entre les deux équipes
-        """
-        choix_fiole = []
-        choix_pos = []
-        print("Team ", t)
-
-        # Mise à jour des regrets avec l'observation du tour précédent
-        if dernier_idx[0] >= 0 and len(historique_obs) > 0:
-            obs_dernier = historique_obs[-1]
-            distrib_jouee = compter_distrib(strategies_predefinies[dernier_idx[0]])
-            gain_reel = calculer_gain_strat(distrib_jouee, obs_dernier)
-            for i, strat in enumerate(strategies_predefinies):
-                distrib = compter_distrib(strat)
-                gain_hypo = calculer_gain_strat(distrib, obs_dernier)
-                regret_cumule[i] += gain_hypo - gain_reel
-
-        if e == 0 or len(historique_obs) == 0:
-            # Episode 0 : stratégie aléatoire, pas de regret
-            dernier_idx[0] = -1
-            strat_defaut = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
-            for p in range(nb_players_team):
-                fi = strat_defaut[p]
-                f = items[fi]
-                choix_fiole.append(f)
-                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                if chosen_pos is not None:
-                    positions_prises.add(chosen_pos)
-                choix_pos.append(chosen_pos)
-                pos_player = team[t][p].get_rowcol()
-                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
-
-        else:
-            # Episode 1+ : choisir avec les regrets cumulés
-            best_idx = choisir_avec_regret(regret_cumule)
-            dernier_idx[0] = best_idx
-            best_strat = strategies_predefinies[best_idx]
-
-            for p in range(nb_players_team):
-                fi = best_strat[p]
-                f = items[fi]
-                choix_fiole.append(f)
-                chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-                if chosen_pos is not None:
-                    positions_prises.add(chosen_pos)
-                choix_pos.append(chosen_pos)
-                pos_player = team[t][p].get_rowcol()
-                print("Player ", p, " starting from ", pos_player, " going to potion ", choix_fiole[p].get_rowcol(), " at ", choix_pos[p])
-
-        deplacer_equipe(t, choix_pos)
-
 
 
     
@@ -1005,19 +985,19 @@ def main():
         if e % 2 == 0:
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
-            #strategie1(1, e, items, team, nb_players_team,positions_prises)
+            strategie1(0, e, items, team, nb_players_team,positions_prises)
             #setrategie3(1, e, historique_obs_T1,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
-            strategie0(0, positions_prises)
+
         else:
-            strategie0(0, positions_prises)
+            strategie3(1, e, historique_obs_T1,positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
             #strategie1(1, e, items, team, nb_players_team,positions_prises)
-            strategie3(1, e, historique_obs_T1,positions_prises)
+            
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
