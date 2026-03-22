@@ -248,7 +248,88 @@ def main():
         deplacer_equipe(t, choix_pos)
 
     #--------------------------------
-    #Stratégie5
+    #strategie3
+    #--------------------------------
+
+    def calculer_utilite_fictitious(couleur, mes_j, pred_adv):
+        # On calcule la marge (de combien on gagne ou perd)
+        marge = mes_j - pred_adv
+        
+        if couleur == "yellow":
+            # On gagne si marge > 0. On ajoute un petit bonus pour chaque joueur 
+            # supplémentaire pour encourager la sécurité.
+            return (1.0 + mes_j * 0.01) if marge > 0 else 0.0
+        
+        elif couleur == "red":
+            if mes_j < 2: return 0.0
+            return (1.0 + mes_j * 0.01) if marge > 0 else 0.0
+        
+        elif couleur == "green":
+            # On vérifie la condition de 3 joueurs total
+            if (mes_j + pred_adv) < 3: return 0.0
+            return (1.0 + mes_j * 0.01) if marge > 0 else 0.0
+        
+        elif couleur == "blue":
+            # Cas spécial "Seul contre tous"
+            if mes_j == 1 and pred_adv >= 2: return 2.0 # Très rentable !
+            if mes_j >= 2 and marge > 0: return 1.0
+            return 0.0
+        
+        return 0.0
+
+    def setrategie3(t, e, historique_obs,positions_prises):
+    
+        #Stratégie 3 - Fictitious Play (Apprentissage par meilleures réponses)"""
+        choix_pos = []
+        
+        # 1. Premier épisode ou pas d'historique : Aléatoire
+        if e == 0 or len(historique_obs) == 0:
+            indices_cibles = [random.randint(0, nb_fioles - 1) for _ in range(nb_players_team)]
+        else:
+            # 2. Moyenne empirique (Croyances sur l'adversaire)
+            # On transforme l'historique en matrice numpy pour calculer la moyenne par colonne
+            prediction_adverse = np.mean(historique_obs[-3:], axis=0)
+
+            # 3. Best Response (Construction de l'équipe joueur par joueur)
+            indices_cibles = []
+            mes_joueurs_simules = np.zeros(nb_fioles)
+            
+            for _ in range(nb_players_team):
+                best_fiole = 0
+                max_utilite = -1e9
+                
+                for i in range(nb_fioles):
+                    # On teste l'utilité si on ajoute un joueur sur la fiole i
+                    nb_j_test = mes_joueurs_simules[i] + 1
+                    pred_adv = prediction_adverse[i]
+                    
+                    # Récupération de la couleur
+                    pos_fiole = items[i].get_rowcol()
+                    couleur = fiole_couleur.get(pos_fiole, nom_map.split('-')[0])
+                    
+                    utilite = calculer_utilite_fictitious(couleur, nb_j_test, pred_adv)
+                    
+                    # On peut ajouter un petit bonus de proximité pour départager les égalités
+                    if utilite > max_utilite:
+                        max_utilite = utilite
+                        best_fiole = i
+                
+                indices_cibles.append(best_fiole)
+                mes_joueurs_simules[best_fiole] += 1
+
+        # 4. Attribution des positions physiques
+        for p in range(nb_players_team):
+            idx_f = indices_cibles[p]
+            f = items[idx_f]
+            pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
+            if pos:
+                positions_prises.add(pos)
+            choix_pos.append(pos)
+            
+        deplacer_equipe(t, choix_pos)
+
+    #--------------------------------
+    #fonctio pour la Stratégie5
     #--------------------------------
 
     def observer_position_adverse(items,team,t_adversaire):
@@ -945,7 +1026,8 @@ def main():
         if e % 2 == 0:
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
-            strategie1(1, e, items, team, nb_players_team,positions_prises)
+            #strategie1(1, e, items, team, nb_players_team,positions_prises)
+            setrategie3(1, e, historique_obs_T1,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
             strategie0(0, positions_prises)
@@ -955,7 +1037,8 @@ def main():
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
-            strategie1(1, e, items, team, nb_players_team,positions_prises)
+            #strategie1(1, e, items, team, nb_players_team,positions_prises)
+            setrategie3(1, e, historique_obs_T1,positions_prises)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
