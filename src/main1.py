@@ -247,6 +247,65 @@ def main():
             
         deplacer_equipe(t, choix_pos)
 
+
+    def strategie2b(t, e, historique_obs,positions_prises):
+            n_joueurs = len(team[t])
+            choix_pos = []
+
+            # Ton dictionnaire de plans (très bien pensé !)
+            plans_de_jeu = {
+                "yellow-map": [0, 0, 1, 1, 2, 2, 3, 4],
+                "red-map":    [0, 0, 0, 1, 1, 1, 2, 2],
+                "blue-map":   [0, 1, 2, 3, 4, 5, 6, 7],
+                "green-map":  [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4],
+                "mixed-map":  [4, 4, 4, 1, 1, 1, 7, 7, 7, 0, 2, 3, 5, 6, 8, 0, 2]
+            }
+
+            # Sélection du plan ou modulo par défaut
+            if nom_map in plans_de_jeu:
+                indices_cibles = plans_de_jeu[nom_map]
+            else:
+                indices_cibles = [p % len(items) for p in range(n_joueurs)]
+
+            for p in range(n_joueurs):
+                # ÉTAPE A : On récupère la cible PRIORITAIRE du plan
+                idx_plan = indices_cibles[p % len(indices_cibles)]
+                fiole_prioritaire = items[idx_plan]
+                
+                target = None
+                
+                # 1. On tente d'abord la fiole du plan
+                libres = [pos for pos in around_pos_free(fiole_prioritaire.get_rowcol()) 
+                        if pos not in positions_prises]
+                
+                if libres:
+                    target = random.choice(libres)
+                else:
+                    # ÉTAPE B : REPLI ALÉATOIRE (si le plan est bloqué)
+                    # On mélange toutes les fioles pour en chercher une autre
+                    autres_fioles = list(items)
+                    random.shuffle(autres_fioles)
+                    
+                    for f_secours in autres_fioles:
+                        if f_secours == fiole_prioritaire: continue # On l'a déjà testée
+                        
+                        libres_secours = [pos for pos in around_pos_free(f_secours.get_rowcol()) 
+                                        if pos not in positions_prises]
+                        if libres_secours:
+                            target = random.choice(libres_secours)
+                            break # On a trouvé une fiole de secours !
+
+                # ÉTAPE C : Validation finale
+                if target:
+                    positions_prises.add(target)
+                    choix_pos.append(target)
+                else:
+                    # Sécurité absolue : on reste sur place
+                    choix_pos.append(team[t][p].get_rowcol())
+            
+            deplacer_equipe(t, choix_pos)
+
+        
     #--------------------------------
     #strategie3
     #--------------------------------
@@ -1027,9 +1086,10 @@ def main():
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
             #strategie1(1, e, items, team, nb_players_team,positions_prises)
-            setrategie3(1, e, historique_obs_T1,positions_prises)
+            #setrategie3(1, e, historique_obs_T1,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
+            strategie2b(1, e, historique_obs_T1,positions_prises)
             strategie0(0, positions_prises)
         else:
             strategie0(0, positions_prises)
@@ -1038,7 +1098,8 @@ def main():
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
             #strategie1(1, e, items, team, nb_players_team,positions_prises)
-            setrategie3(1, e, historique_obs_T1,positions_prises)
+            #setrategie3(1, e, historique_obs_T1,positions_prises)
+            strategie2b(1, e, historique_obs_T1,positions_prises)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
