@@ -167,8 +167,85 @@ def main():
                 if j.get_rowcol() in around_pos(pos):
                     are_here[i]+=1
         return are_here
+    
+    #-------------------------
+    #stratégie 1
+    #-------------------------
+    def strategie1(t, e, items, team, nb_players_team,positions_prises):
+        choix_pos = []
+        n_joueurs = len(team[t])
 
+        for p in range(n_joueurs):
+            # 1. On crée une copie de la liste des fioles pour ce joueur précis
+            fioles_a_tester = list(items)
+            # 2. On les mélange : l'ordre de test sera aléatoire (Uniforme)
+            random.shuffle(fioles_a_tester)
+            
+            target_trouvee = False
+            
+            # 3. Le joueur parcourt sa liste mélangée une par une
+            for fiole in fioles_a_tester:
+                # On vérifie s'il y a de la place autour de CETTE fiole
+                possibilites = [pos for pos in around_pos_free(fiole.get_rowcol()) 
+                                if pos not in positions_prises]
+                
+                if possibilites:
+                    # On a trouvé de la place !
+                    target = random.choice(possibilites)
+                    positions_prises.add(target)
+                    choix_pos.append(target)
+                    target_trouvee = True
+                    break # On sort de la boucle 'for fiole', on a notre destination
+            
+            # 4. Sécurité : si après avoir testé TOUTES les fioles, aucune n'a de place
+            if not target_trouvee:
+                choix_pos.append(team[t][p].get_rowcol()) # Reste sur place
 
+        deplacer_equipe(t, choix_pos)
+
+    #-------------------------
+    #strategie2
+    #-------------------------
+
+    def strategie2(t, e, historique_obs,positions_prises):
+        """
+        Stratégie 2 - Modulo avec point de départ aléatoire.
+        L'équipe reste coordonnée mais change de cibles à chaque épisode.
+        """
+        choix_pos = []
+        #positions_prises = set()
+        
+        n_joueurs = len(team[t])
+        n_fioles = len(items)
+
+        # 1. On choisit un point de départ aléatoire pour cet épisode
+        # Exemple : si offset = 2, le Joueur 0 ira à la fiole 2.
+        offset = random.randint(0, n_fioles - 1)
+
+        for p in range(n_joueurs):
+            # 2. Répartition cyclique avec décalage
+            # On ajoute l'offset avant de faire le modulo
+            idx_fiole = (p + offset) % n_fioles 
+            fiole_cible = items[idx_fiole]
+            
+            # 3. Tentative de placement avec repli (Fallback)
+            # Si la fiole choisie est pleine, on cherche la suivante
+            pos = None
+            for tentative in range(n_fioles):
+                fiole_testee = items[(idx_fiole + tentative) % n_fioles]
+                pos = choisir_pos_libre(fiole_testee.get_rowcol(), positions_prises)
+                
+                if pos:
+                    positions_prises.add(pos)
+                    break # On a trouvé une place, on sort de la boucle de tentative
+                
+            # 4. Sécurité : si vraiment aucune fiole n'a de place
+            if not pos:
+                pos = team[t][p].get_rowcol()
+                
+            choix_pos.append(pos)
+            
+        deplacer_equipe(t, choix_pos)
 
     #--------------------------------
     #Stratégie5
@@ -866,7 +943,9 @@ def main():
         # 1. Les deux équipes jouent (ordre alterné chaque épisode)
         positions_prises = set()  # partagé entre les deux équipes
         if e % 2 == 0:
-            strategie6(1, e, historique_obs_T1, positions_prises)
+            #strategie6(1, e, historique_obs_T1, positions_prises)
+            #strategie2(1, e, historique_obs_T1,positions_prises)
+            strategie1(1, e, items, team, nb_players_team,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
             strategie0(0, positions_prises)
@@ -874,7 +953,9 @@ def main():
             strategie0(0, positions_prises)
             #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
-            strategie6(1, e, historique_obs_T1, positions_prises)
+            #strategie6(1, e, historique_obs_T1, positions_prises)
+            #strategie2(1, e, historique_obs_T1,positions_prises)
+            strategie1(1, e, items, team, nb_players_team,positions_prises)
 
         # 2. Chaque équipe observe l'autre
         historique_obs_T0.append(observer_position_adverse(items, team, 1))  # T0 observe T1
