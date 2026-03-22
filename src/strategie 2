@@ -1,0 +1,39 @@
+def strategie2(t, e, historique_obs):
+        """
+        Stratégie 2 - Modulo avec point de départ aléatoire.
+        L'équipe reste coordonnée mais change de cibles à chaque épisode.
+        """
+        choix_pos = []
+        positions_prises = set()
+        
+        n_joueurs = len(team[t])
+        n_fioles = len(items)
+
+        # 1. On choisit un point de départ aléatoire pour cet épisode
+        # Exemple : si offset = 2, le Joueur 0 ira à la fiole 2.
+        offset = random.randint(0, n_fioles - 1)
+
+        for p in range(n_joueurs):
+            # 2. Répartition cyclique avec décalage
+            # On ajoute l'offset avant de faire le modulo
+            idx_fiole = (p + offset) % n_fioles 
+            fiole_cible = items[idx_fiole]
+            
+            # 3. Tentative de placement avec repli (Fallback)
+            # Si la fiole choisie est pleine, on cherche la suivante
+            pos = None
+            for tentative in range(n_fioles):
+                fiole_testee = items[(idx_fiole + tentative) % n_fioles]
+                pos = choisir_pos_libre(fiole_testee.get_rowcol(), positions_prises)
+                
+                if pos:
+                    positions_prises.add(pos)
+                    break # On a trouvé une place, on sort de la boucle de tentative
+                
+            # 4. Sécurité : si vraiment aucune fiole n'a de place
+            if not pos:
+                pos = team[t][p].get_rowcol()
+                
+            choix_pos.append(pos)
+            
+        deplacer_equipe(t, choix_pos)
