@@ -14,6 +14,9 @@ utilisation de positions_prises = set() pour savoir si une case est prise ou non
 
 ## Description des stratégies proposées
 
+### Stratégie 2 — Répartition
+ Cyclique Dynamique (Modulo avec Offset)Il s'agit d'une stratégie stationnaire à rotation aléatoire. L'équipe applique une répartition équitable des agents sur l'ensemble des fioles via un calcul de modulo ($p + \text{offset} \pmod n$). Un "offset" (décalage) est choisi aléatoirement au début de chaque épisode pour l'ensemble de l'équipe, ce qui permet de changer la cible de chaque joueur tout en maintenant une coordination parfaite (les agents ne visent pas tous la même fiole). Si une cible est saturée, l'agent applique une règle de repli déterministe en testant la fiole suivante dans l'ordre cyclique, assurant ainsi qu'aucun agent ne reste immobile.
+
 ### Stratégie 0 — Aléatoire
 Chaque joueur choisit indépendamment une fiole au hasard parmi celles disponibles. Si la fiole choisie est pleine (plus de position libre autour), le joueur tente une autre fiole aléatoirement. Cette stratégie ne tient compte ni de l'historique ni de la composition de la carte. Elle sert de baseline pour évaluer les autres stratégies.
 
