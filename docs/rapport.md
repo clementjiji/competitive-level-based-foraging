@@ -2,7 +2,7 @@
 
 ## Groupe
 * Jiang clément 21223581
-* YYY
+* Rohith RAMASSAMY 2102202334
 
 ## Description des choix importants d'implémentation
 
