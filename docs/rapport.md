@@ -14,6 +14,9 @@ utilisation de positions_prises = set() pour savoir si une case est prise ou non
 
 ## Description des stratégies proposées
 
+### Stratégie 1 — Exploration Aléatoire Uniforme (Stochastique)
+Cette stratégie repose sur un processus stochastique décentralisé sans mémoire ni planification. À chaque tick de simulation, chaque agent génère une permutation aléatoire (shuffle) de l'ensemble des fioles disponibles sur la carte. L'agent parcourt cette liste de manière autonome et s'octroie la première position libre détectée de la fiole testée. Cette approche garantit une entropie maximale et une couverture exhaustive de l'espace de recherche, ce qui empêche l'adversaire de construire un modèle prédictif pour contrer les déplacements de l'équipe tout en assurant une répartition naturelle des agents sur toute la grille.
+
 ### Stratégie 2 — Répartition
  Cyclique Dynamique (Modulo avec Offset)Il s'agit d'une stratégie stationnaire à rotation aléatoire. L'équipe applique une répartition équitable des agents sur l'ensemble des fioles via un calcul de modulo ($p + \text{offset} \pmod n$). Un "offset" (décalage) est choisi aléatoirement au début de chaque épisode pour l'ensemble de l'équipe, ce qui permet de changer la cible de chaque joueur tout en maintenant une coordination parfaite (les agents ne visent pas tous la même fiole). Si une cible est saturée, l'agent applique une règle de repli déterministe en testant la fiole suivante dans l'ordre cyclique, assurant ainsi qu'aucun agent ne reste immobile.
 
