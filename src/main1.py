@@ -41,7 +41,7 @@ def init(_boardname=None):
     game = Game('Cartes/' + name + '.json', SpriteBuilder)
     game.O = Ontology(True, 'SpriteSheet-32x32/tiny_spritesheet_ontology.csv')
     game.populate_sprite_names(game.O)
-    game.fps = 40  # frames per second
+    game.fps = 1000  # frames per second
     game.mainiteration()
     player = game.player
     
@@ -168,6 +168,7 @@ def main():
                     are_here[i]+=1
         return are_here
 
+    
 
     #--------------------------------
     #Stratégie5
@@ -761,23 +762,6 @@ def main():
                 game.mainiteration()
 
     # -------------------------------
-    # Stratégie équipe 0 (à définir)
-    # -------------------------------
-    def strategie_equipe0(t, e, obs):
-        """Stratégie pour l'équipe 0 - à personnaliser"""
-        choix_pos = []
-        positions_prises = set()
-        # Par défaut : stratégie aléatoire (chaque joueur va vers une fiole random)
-        for p in range(nb_players_team):
-            f = random.choice(items)
-            chosen_pos = choisir_pos_libre(f.get_rowcol(), positions_prises)
-            if chosen_pos is not None:
-                positions_prises.add(chosen_pos)
-            choix_pos.append(chosen_pos)
-            print("Team", t, "Player", p, "->", f.get_rowcol(), "at", chosen_pos)
-        deplacer_equipe(t, choix_pos)
-
-    # -------------------------------
     # Boucle principale
     # -------------------------------
     # Dictionnaire pour la mixed-map
@@ -850,7 +834,7 @@ def main():
     strategies_T1 = strategies_T0
     regret_cumule_T0 = [0] * len(strategies_T0)
     regret_cumule_T1 = [0] * len(strategies_T1)
-    dernier_idx_T0 = [-1]  
+    dernier_idx_T0 = [-1]
     dernier_idx_T1 = [-1]
 
     for e in range(nb_episodes):
