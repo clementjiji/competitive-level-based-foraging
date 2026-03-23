@@ -168,6 +168,38 @@ def main():
                     are_here[i]+=1
         return are_here
     
+
+    # -------------------------------
+    # Fonction de calcul de gain (commune à strat 4, 5, 6)
+    # -------------------------------
+
+    def fiole_gagnee_calc(m, a, couleur):
+        """Est-ce que je gagne cette fiole avec m joueurs contre a adversaires ?"""
+        if couleur == "yellow":
+            return m > a and m >= 1
+        elif couleur == "red":
+            return m >= 2 and m > a
+        elif couleur == "green":
+            return (m + a) >= 3 and m > a
+        elif couleur == "blue":
+            return (m == 1 and a >= 2) or (m >= 2 and m > a)
+        return False
+
+    def calculer_gain_strat(distrib, obs):
+        """Calcule le nombre de fioles gagnées par une distribution face à une observation."""
+        score = 0
+        if nom_map == "mixed-map":
+            for fi in range(len(items)):
+                couleur = fiole_couleur.get(items[fi].get_rowcol(), "yellow")
+                if fiole_gagnee_calc(distrib[fi], obs[fi], couleur):
+                    score += 1
+        else:
+            couleur = nom_map.split('-')[0]
+            for m, a in zip(distrib, obs):
+                if fiole_gagnee_calc(m, a, couleur):
+                    score += 1
+        return score
+    
     #-------------------------
     #stratégie 1
     #-------------------------
@@ -841,36 +873,7 @@ def main():
 
         deplacer_equipe(t, choix_pos)
 
-    # -------------------------------
-    # Fonction de calcul de gain (commune à strat 4, 5, 6)
-    # -------------------------------
 
-    def fiole_gagnee_calc(m, a, couleur):
-        """Est-ce que je gagne cette fiole avec m joueurs contre a adversaires ?"""
-        if couleur == "yellow":
-            return m > a and m >= 1
-        elif couleur == "red":
-            return m >= 2 and m > a
-        elif couleur == "green":
-            return (m + a) >= 3 and m > a
-        elif couleur == "blue":
-            return (m == 1 and a >= 2) or (m >= 2 and m > a)
-        return False
-
-    def calculer_gain_strat(distrib, obs):
-        """Calcule le nombre de fioles gagnées par une distribution face à une observation."""
-        score = 0
-        if nom_map == "mixed-map":
-            for fi in range(len(items)):
-                couleur = fiole_couleur.get(items[fi].get_rowcol(), "yellow")
-                if fiole_gagnee_calc(distrib[fi], obs[fi], couleur):
-                    score += 1
-        else:
-            couleur = nom_map.split('-')[0]
-            for m, a in zip(distrib, obs):
-                if fiole_gagnee_calc(m, a, couleur):
-                    score += 1
-        return score
 
 
 
@@ -988,11 +991,12 @@ def main():
             strategie1(0, e, items, team, nb_players_team,positions_prises)
             #setrategie3(1, e, historique_obs_T1,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
-            #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
+            strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
 
         else:
-            strategie3(1, e, historique_obs_T1,positions_prises)
-            #strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
+            #strategie3(1, e, historique_obs_T1,positions_prises)
+            strategie4(1, e, historique_obs_T1, regret_cumule_T1, strategies_T0, dernier_idx_T1, positions_prises)
+            strategie1(0, e, items, team, nb_players_team,positions_prises)
             #strategie5(1, e, historique_obs_T1, positions_prises)
             #strategie6(1, e, historique_obs_T1, positions_prises)
             #strategie2(1, e, historique_obs_T1,positions_prises)
